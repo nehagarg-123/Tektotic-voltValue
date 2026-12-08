@@ -28,7 +28,7 @@ export default function ModelTrust() {
   const cfg = card?.pricing_config as Record<string, any> | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
 
   return (
-    <div className="dash">
+    <div className="dash page-soft">
       <section className="dash-head">
         <div><div className="crumbs"></div><h1>Model & trust</h1>
           <p className="sub">How the estimate is produced, how well it is calibrated, and what it cannot yet claim.</p></div>

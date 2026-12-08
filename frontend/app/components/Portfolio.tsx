@@ -53,7 +53,7 @@ export default function Portfolio({ onOpen }: { onOpen: (id: number) => void }) 
   );
 
   return (
-    <div className="dash">
+    <div className="dash page-soft">
       <section className="dash-head">
         <div><div className="crumbs"><span>Dealer dashboard</span></div><h1>EV trade-in overview</h1>
           <p className="sub">View all your EV appraisals, battery health and estimated trade-in values in one place.</p></div>
@@ -109,7 +109,7 @@ export default function Portfolio({ onOpen }: { onOpen: (id: number) => void }) 
             <thead><tr><th></th>{th("id", "Appraisal")}<th>Vehicle</th>{th("soh_p50", "SoH (P10–P90)")}<th>Tier</th><th>Grade</th>{th("offer_inr", "Offer")}{th("battery_adjustment_inr", "Battery adj.")}<th>Flags</th><th></th></tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} className={sel.includes(r.id) ? "selected" : undefined}>
                   <td><input type="checkbox" aria-label={`Select appraisal ${r.id}`} checked={sel.includes(r.id)} disabled={!sel.includes(r.id) && sel.length >= 3}
                     onChange={(e) => setSel((x) => (e.target.checked ? [...x, r.id] : x.filter((i) => i !== r.id)))} /></td>
                   <td><button className="link" onClick={() => onOpen(r.id)}>#{r.id} · {r.label || "EV appraisal"}</button>
