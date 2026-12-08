@@ -105,9 +105,9 @@ export default function ModelTrust() {
             </div>
             {cfg && (
               <div className="panel">
-                <div className="panel-head"><div><div className="eyebrow">COMMERCIAL ASSUMPTIONS</div><h3>Pricing configuration</h3></div><span className="badge warn">prototype values</span></div>
+                <div className="panel-head"><div><div className="eyebrow">COMMERCIAL ASSUMPTIONS</div><h3>Pricing assumptions</h3></div><span className="badge warn">prototype values</span></div>
                 <div className="cfg">
-                  <div><span>Pricing basis</span><b>{String(cfg.pricing_basis)}</b></div>
+                  <div><span>Pricing basis</span><b>{cfg.pricing_basis === "peer_relative" ? "Similar vehicle comparison" : String(cfg.pricing_basis)}</b></div>
                   <div><span>Pack cost</span><b>{inr(cfg.default_pack_cost_per_kwh_inr)} / kWh</b></div>
                   <div><span>Downside reserve rate</span><b>{Math.round(cfg.uncertainty_reserve_rate * 100)}%</b></div>
                   <div><span>Premium share / cap</span><b>{Math.round(cfg.premium_share * 100)}% / {cfg.premium_cap_pct_of_base}% of base</b></div>
@@ -115,7 +115,6 @@ export default function ModelTrust() {
                   {Object.entries(cfg.fault_reserve_inr || {}).map(([k, v]) => <div key={k}><span>Fault reserve · {k}</span><b>{inr(v as number)}</b></div>)}
                   <div><span>Battery test cost</span><b>{inr(cfg.battery_test_cost_inr)}</b></div>
                 </div>
-                <p className="chart-note">Edit <code>backend/app/pricing_config.json</code> to change these without code changes.</p>
               </div>
             )}
           </section>
