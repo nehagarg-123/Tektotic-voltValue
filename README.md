@@ -1,6 +1,86 @@
 # VoltValue: EV trade-in battery health estimator
 
-Phase 0 foundation. Layout:
+Team Tektonic · Tekion TEK-QUBIT 2026. VoltValue reads an EV's diagnostic report and service history,
+estimates battery State-of-Health (SoH) as a calibrated range, and turns it into an itemised trade-in offer
+that a used-car manager can defend to a customer.
+
+```
+PDFs ──► Extract (rules + Gemini, reconciled) ──► Consistency checks ──► SoH range (P10/P50/P90)
+                                                                            │
+     Technician-verified SoH ◄── Human review ◄── Dashboard ◄── Price (waterfall + risk flags)
+```
+
+## What v2 does
+
+| Stage | How | Honest limits |
+|---|---|---|
+| **Extract** | A deterministic parser (`backend/app/doc_parser.py`) and Gemini read every PDF independently. Agreement → 98% confidence; disagreement or vision-only reads are flagged for human review. Every value keeps the quote it came from. Works with no API key (rules only); scanned PDFs need Gemini. | Parser is tuned to Indian EV report layouts (km/miles, lakh digit grouping, "Not recorded"). |
+| **Merge & check** | Several documents per appraisal (max 5). Detects odometer rollback, odometer below a service record, service before registration, capacity/chemistry mismatch against the model spec, and conflicts between documents. | Six supported models; others are flagged and use generic behaviour. |
+| **Estimate** | Monotonic LightGBM (SoH can never rise with age, distance, throughput, fast charging or faults) + quantile models of residuals; missing fields handled by multiple imputation (unknown data widens the range, it is never guessed); split-conformal calibration; Bayesian fusion of a measured SoH with a conflict check; out-of-distribution widening; peer benchmark; 6-year projection on a semi-empirical ageing curve; value-of-information for a battery test. | **Trained and evaluated on synthetic simulator data only.** Hold-out: Tier A MAE 0.60 pts (90.8% P10–P90 coverage), Tier B 1.98 (79.1%), Tier C 2.13 (80.4%), baseline 2.26. These prove calibration against the simulator, not real-world accuracy. |
+| **Price** | Peer-relative battery condition adjustment (capped), downside reserve on P50–P10 relieved by remaining warranty, fault reserves per category (same fault described twice is reserved once), offer range, proceed/inspect/hold decision. A waterfall reconciles to the rupee. | Pack cost, reserves, warranty terms are prototype values in `backend/app/pricing_config.json`. |
+| **Close the loop** | Evidence review (edit/confirm, reviewer name, re-run), technician-verified SoH (re-runs at Tier A, feeds live monitoring), full audit trail, portfolio with compare, Model & trust page, printable battery certificate. | Monitoring is empty until technicians record measurements. |
+
+Demo cases (`/api/samples`) are synthetic documents; they are labelled **DEMO** everywhere (badge, label prefix,
+`source = demo_sample`) and can be hidden in the portfolio.
+
+## Run it
+
+Needs Python 3.11+, Node 20+, Docker (for PostgreSQL).
+
+```bash
+cp .env.example .env                 # paste GEMINI_API_KEY (optional; see LLM_MODE)
+docker compose up -d db
+
+cd backend
+python -m venv venv && venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+cd .. && python -m ml.train          # once, ~75 s: writes ml/artifacts/ (needs data/generated/fleet_synthetic.jsonl)
+cd backend && uvicorn app.main:app --reload --port 8000
+
+cd frontend && npm install && npm run dev   # http://localhost:3000 (proxies /api to API_URL, default :8000)
+```
+
+The schema upgrade is additive and automatic at start-up (`app/db.py::ensure_schema`): new tables and
+nullable columns only, no data is dropped. Rows from earlier versions still open and can be re-run from the UI.
+
+### Configuration
+
+| Variable | Meaning |
+|---|---|
+| `GEMINI_API_KEY` | Enables LLM extraction and scanned-PDF reading. Without it the rule parser still handles text PDFs. Never commit `.env`. |
+| `GEMINI_MODEL` | Model name, default `gemini-3.5-flash-lite`. |
+| `LLM_MODE` | `auto` (rules + Gemini, default), `fallback` (Gemini only when rules miss fields or the PDF is scanned), `off` (rules only, no network). |
+| `DATABASE_URL` | PostgreSQL URL; tests use SQLite. |
+| `CORS_ORIGINS` | Frontend origin(s). |
+| `API_URL` (frontend) | Backend base URL for the Next.js rewrite. |
+
+### Tests
+
+```bash
+cd backend && pytest -q          # 30 tests, SQLite, LLM_MODE=off: no network or key needed
+cd frontend && npx tsc --noEmit && npm run build
+```
+
+### Main endpoints
+
+`POST /api/appraise` (multipart: `files`, `kinds`, `label`, `vin`, `base_value_inr`, `battery_capacity_kwh`) ·
+`POST /api/appraisals/quick` · `GET /api/appraisals/{id}/report` · `PUT /api/appraisals/{id}/review` ·
+`POST /api/appraisals/{id}/verification` · `DELETE /api/appraisals/{id}` · `GET /api/portfolio` ·
+`POST /api/reprice` · `GET /api/model/card` · `GET /api/model/monitoring` · `GET /api/samples` ·
+`POST /api/samples/{case_id}/appraise` · `POST /api/estimate` · `POST /extract` · `GET /api/health`.
+Legacy `/appraise`, `/appraisals`, `/estimate` routes are kept.
+
+## Before using with real vehicles
+
+1. Collect technician-measured SoH (the verification form does this) and retrain/recalibrate on real data.
+2. Replace the illustrative specs in `ml/vehicle_specs.py` and the commercial values in `backend/app/pricing_config.json` with OEM and dealership figures.
+3. Use the Gemini paid tier (or `LLM_MODE=off`) for customer documents; the free tier may use inputs for training.
+
+---
+
+# Development history (phases 0–4)
+
+Original phase 0 foundation. Layout:
 
 ```
 backend/   FastAPI + SQLAlchemy + Gemini extraction (Phase 2, 4)

@@ -124,10 +124,17 @@ def parse_text(text: str, as_of: date | None = None) -> dict[str, Any]:
         m = re.search(pat, flat, re.I)
         if m and (model != "zs" or re.search(r"\bmg\s+zs|\bzs\s+ev", flat, re.I)):
             hits.append((model, m))
+    def model_line(m: re.Match) -> str:
+        # Quote the whole source line containing the model name (not a mid-word slice).
+        for line in text.splitlines():
+            if re.search(re.escape(m.group(0)), line, re.I):
+                return line.strip()
+        return m.group(0)
+
     if len({h[0] for h in hits}) == 1:
-        _put(out, "model", hits[0][0], _snippet(flat, hits[0][1], 12), 0.9)
+        _put(out, "model", hits[0][0], model_line(hits[0][1]), 0.9)
     elif len(hits) > 1:
-        _put(out, "model", hits[0][0], _snippet(flat, hits[0][1], 12), 0.4, "Several vehicle models mentioned; verify")
+        _put(out, "model", hits[0][0], model_line(hits[0][1]), 0.4, "Several vehicle models mentioned; verify")
 
     # Chemistry
     chem_lbl = r"battery chemistry|cell chemistry|cell type|chemistry"

@@ -257,6 +257,22 @@ def analyse_document(
 # --------------------------------------------------------------------------------------------
 # Multi-document merge & consistency checks
 # --------------------------------------------------------------------------------------------
+def dedupe_faults(faults: list[dict]) -> list[dict]:
+    """One entry per code; a code-less mention (e.g. a service note) is dropped when a coded fault of the
+    same category exists, so the same event described twice is never reserved twice."""
+    out: list[dict] = []
+    for f in faults:
+        code = str(f.get("code") or "").strip().upper()
+        cat = str(f.get("category") or "other").lower()
+        if code:
+            out = [x for x in out if x.get("code") or str(x.get("category") or "other").lower() != cat]
+            if code not in {str(x.get("code") or "").upper() for x in out}:
+                out.append(f)
+        elif not any(str(x.get("category") or "other").lower() == cat for x in out):
+            out.append(f)
+    return out
+
+
 def merge_documents(docs: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, dict], list[dict], list[dict]]:
     """Return (profile_dict, field_meta, conflicts, service_visits)."""
     order = sorted(docs, key=lambda d: {"diagnostic": 0, "service_history": 1}.get(d["kind"], 2))
@@ -274,8 +290,7 @@ def merge_documents(docs: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[st
                 if profile[field] is None or v > profile[field]:
                     profile[field], meta[field] = v, tagged
             elif field == "faults":
-                codes = {str(x.get("code")).upper() for x in profile["faults"]}
-                profile["faults"] += [x for x in v if str(x.get("code")).upper() not in codes]
+                profile["faults"] = dedupe_faults(profile["faults"] + list(v))
                 meta.setdefault(field, tagged)
             elif field == "battery_events":
                 profile["battery_events"] += [x for x in v if x not in profile["battery_events"]]

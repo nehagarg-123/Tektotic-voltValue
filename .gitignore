@@ -16,3 +16,4 @@ data/generated/*
 !data/generated/fleet_synthetic.csv
 !data/generated/fleet_synthetic.jsonl
 !data/generated/fleet_metadata.json
+frontend/tsconfig.tsbuildinfo

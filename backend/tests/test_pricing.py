@@ -69,3 +69,11 @@ def test_reprice_endpoint_uses_reviewed_profile(client):
     })
     assert response.status_code == 200, response.text
     assert response.json()["offer_inr"] < 500000
+
+
+def test_same_fault_described_twice_is_reserved_once():
+    est = {"soh_p10": 88, "soh_p50": 90, "soh_p90": 92, "peer_benchmark": {"expected_soh_p50": 90}}
+    faults = [{"code": "HV_ISO_WARN", "category": "isolation"}, {"code": None, "category": "isolation"},
+              {"code": "HV_ISO_WARN", "category": "isolation"}]
+    r = calculate_price({**PROFILE, "faults": faults}, est, CFG)
+    assert r["fault_reserve_inr"] == 20000

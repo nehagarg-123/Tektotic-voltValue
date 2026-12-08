@@ -1,3 +1,5 @@
+> **v2 note:** extraction now runs a deterministic rule parser (`app/doc_parser.py`) alongside Gemini and reconciles them per field (`app/extraction.py::reconcile`). `LLM_MODE` controls whether Gemini is used. See the top-level README.
+
 # Phase 2 — PDF extraction
 
 ## What is implemented

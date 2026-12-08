@@ -139,10 +139,10 @@ def calculate_price(
 
     # ---- Fault reserves ----
     fault_cfg = cfg.get("fault_reserve_inr", {})
+    from .extraction import dedupe_faults
+
     seen, fault_lines = set(), []
-    for f in profile.get("faults", []) or []:
-        if not isinstance(f, dict):
-            continue
+    for f in dedupe_faults([f for f in (profile.get("faults") or []) if isinstance(f, dict)]):
         cat = str(f.get("category") or "other").lower()
         key = (str(f.get("code") or "").upper(), cat)
         if key in seen:
