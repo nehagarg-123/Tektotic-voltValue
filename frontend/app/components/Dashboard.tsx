@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FieldMeta, Profile, Report } from "../lib/api";
-import { FIELD_LABELS, MODELS, api, fmtDate, inr, json, km, modelName, pct, signedInr } from "../lib/api";
-import { ConfidenceMeter, DriverBars, OdometerTimeline, ProjectionChart, SohRangeBar, Waterfall } from "./charts";
+import { FIELD_LABELS, MODELS, api, fmtDate, inr, json, km, modelName, pct } from "../lib/api";
+import { ConfidenceMeter, DriverBars, OdometerTimeline, ProjectionChart, Waterfall } from "./charts";
 
 const NUMERIC = ["battery_capacity_kwh", "registration_year", "registration_month", "odometer_km", "dc_fast_charge_pct", "charging_sessions_total", "measured_soh_pct", "base_value_inr"];
 const EDITABLE = ["model", "battery_chemistry", "battery_capacity_kwh", "registration_year", "registration_month", "odometer_km", "dc_fast_charge_pct", "charging_sessions_total", "climate", "measured_soh_pct", "base_value_inr"];
@@ -74,21 +74,14 @@ export default function Dashboard({ report, onChange, onNew }: { report: Report;
       "Technician result recorded. The appraisal was re-run with the measured SoH (Tier A) and logged for model monitoring.");
   };
 
-  const decision = pr?.decision;
-  const tier = est?.evidence?.tier;
 
   return (
     <div className="dash">
       {/* ---------- header ---------- */}
       <section className="dash-head">
         <div>
-          <div className="crumbs">
-            <span>Appraisal #{report.appraisal_id}</span>
-            {report.is_demo && <span className="badge demo">DEMO · synthetic documents</span>}
-            {report.source === "manual" && <span className="badge neutral">Manual entry</span>}
-            <span className="muted">{fmtDate(report.created_at)}</span>
-          </div>
-          <h1>{report.label || modelName(report.profile.model)}</h1>
+          <div className="crumbs"><span className="muted">{fmtDate(report.created_at)}</span></div>
+          <h1>{(report.label || modelName(report.profile.model)).replace(/^DEMO\s+/, "").replace(/\s*·\s*synthetic documents$/i, "")}</h1>
           <p className="sub">
             {modelName(report.profile.model)} · {report.profile.registration_year ?? "year ?"} · {km(report.profile.odometer_km)}
             {report.vin && <> · VIN <code>{report.vin}</code></>}
@@ -100,18 +93,6 @@ export default function Dashboard({ report, onChange, onNew }: { report: Report;
         </div>
       </section>
 
-      {decision && (
-        <section className={`decision tone-${decision.tone}`}>
-          <span className="decision-ico">{decision.tone === "ok" ? "✓" : decision.tone === "warning" ? "!" : "⛔"}</span>
-          <div>
-            <b>{decision.label}</b>
-            <small>
-              {flags.filter((f) => f.severity !== "info").slice(0, 2).map((f) => f.message).join(" · ") || "No warnings raised by extraction, model or pricing checks."}
-            </small>
-          </div>
-          {tier && <span className={`tier tier-${tier}`} title={est?.evidence?.label}>Evidence tier {tier}</span>}
-        </section>
-      )}
       {report.pricing_error && <div className="alert warning">Offer pending — {report.pricing_error} Add it in the review panel below and save.</div>}
       {(est?.legacy || !est) && (
         <div className="alert info rerun">
@@ -130,7 +111,6 @@ export default function Dashboard({ report, onChange, onNew }: { report: Report;
             <div className="kpi-label">Estimated state of health</div>
             <div className="kpi-big">{pct(est.soh_p50)}<span className="grade-pill">Grade {pr?.grade ?? "—"}</span></div>
             <div className="kpi-sub">P10–P90 range {pct(est.soh_p10)} – {pct(est.soh_p90)}</div>
-            <SohRangeBar p10={est.soh_p10} p50={est.soh_p50} p90={est.soh_p90} peer={est.peer_benchmark?.expected_soh_p50} measured={est.measurement?.measured_soh_pct} />
             {est.confidence_score != null && (
               <div className="kpi-row"><span>Confidence · {est.confidence}</span><ConfidenceMeter score={est.confidence_score} label={est.confidence || "low"} /></div>
             )}
@@ -140,27 +120,7 @@ export default function Dashboard({ report, onChange, onNew }: { report: Report;
             <div className="kpi-label">Recommended trade-in offer</div>
             <div className="kpi-big">{pr ? inr(pr.offer_inr) : "Pending"}</div>
             {pr?.offer_range_inr && <div className="kpi-sub">Negotiation range {inr(pr.offer_range_inr.low)} – {inr(pr.offer_range_inr.high)}</div>}
-            {pr && pr.base_value_inr != null && (
-              <div className="offer-lines">
-                <div><span>Base vehicle value</span><b>{inr(pr.base_value_inr)}</b></div>
-                <div><span>Net battery adjustment</span><b>{signedInr(-(pr.total_battery_adjustment_inr ?? 0))}</b></div>
-                <div><span>Pack replacement cost</span><b>{inr(pr.replacement_pack_cost_inr)}</b></div>
-              </div>
-            )}
           </div>
-
-          {est.peer_benchmark && (
-            <div className="panel kpi">
-              <div className="kpi-label">Versus comparable vehicles</div>
-              <div className="kpi-big">{est.peer_benchmark.percentile}<small>th pct</small></div>
-              <div className="kpi-sub">
-                {est.peer_benchmark.delta_pct_points >= 0 ? "Healthier" : "Weaker"} than typical by {Math.abs(est.peer_benchmark.delta_pct_points).toFixed(1)} pts
-                (peer expectation {pct(est.peer_benchmark.expected_soh_p50)})
-              </div>
-              <div className="pctl"><span style={{ left: `${est.peer_benchmark.percentile}%` }} /></div>
-              <div className="pctl-axis"><span>weaker</span><span>typical</span><span>healthier</span></div>
-            </div>
-          )}
 
           {est.projection && (
             <div className="panel kpi">
@@ -380,10 +340,7 @@ export default function Dashboard({ report, onChange, onNew }: { report: Report;
         </ul>
       </section>
 
-      <p className="foot-note">
-        {est?.model_version && <>Model {est.model_version}. </>}{est?.synthetic_model_warning} Pricing assumptions are prototype values — see the Model &amp; trust page.
-        {report.pipeline && <> Processed in {((report.pipeline.extract_ms + report.pipeline.estimate_ms + report.pipeline.pricing_ms) / 1000).toFixed(1)} s ({report.pipeline.extractors.join(" + ")}).</>}
-      </p>
+
     </div>
   );
 }

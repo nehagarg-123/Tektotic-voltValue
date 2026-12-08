@@ -26,40 +26,6 @@ function hbarPath(x0: number, x1: number, y: number, h: number, r = 4) {
   return `M${right},${y} H${left + rr} Q${left},${y} ${left},${y + rr} V${y + h - rr} Q${left},${y + h} ${left + rr},${y + h} H${right} Z`;
 }
 
-/* ------------------------------------------------------------------ SoH range bar */
-export function SohRangeBar({ p10, p50, p90, peer, measured }: { p10: number; p50: number; p90: number; peer?: number; measured?: number | null }) {
-  const lo = Math.max(50, Math.floor(Math.min(p10, peer ?? 100, measured ?? 100) / 5) * 5 - 5);
-  const hi = 100;
-  const x = (v: number) => ((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100;
-  const ticks: number[] = [];
-  for (let t = lo; t <= hi; t += lo <= 70 ? 10 : 5) ticks.push(t);
-  return (
-    <div className="rangebar" role="img" aria-label={`SoH range ${p10.toFixed(1)} to ${p90.toFixed(1)} percent, median ${p50.toFixed(1)}`}>
-      <div className="rangebar-track">
-        {[70, 80, 90].filter((t) => t > lo).map((t) => (
-          <span key={t} className="rangebar-zone" style={{ left: `${x(t)}%` }} />
-        ))}
-        <div className="rangebar-band" style={{ left: `${x(p10)}%`, width: `${Math.max(1, x(p90) - x(p10))}%` }} title={`P10 ${pct(p10)} – P90 ${pct(p90)}`} />
-        <div className="rangebar-p50" style={{ left: `${x(p50)}%` }} title={`P50 ${pct(p50)}`} />
-        {peer != null && <div className="rangebar-peer" style={{ left: `${x(peer)}%` }} title={`Peer expected ${pct(peer)}`} />}
-        {measured != null && <div className="rangebar-measured" style={{ left: `${x(measured)}%` }} title={`Measured ${pct(measured)}`} />}
-      </div>
-      <div className="rangebar-ticks">
-        {ticks.map((t) => (
-          <span key={t} style={{ left: `${x(t)}%` }}>{t}</span>
-        ))}
-      </div>
-      <div className="rangebar-legend">
-        <span><i className="lg-band" />P10–P90 range</span>
-        <span><i className="lg-p50" />P50 estimate</span>
-        {peer != null && <span><i className="lg-peer" />Typical for peers</span>}
-        {measured != null && <span><i className="lg-measured" />Reported measurement</span>}
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ Confidence meter */
 export function ConfidenceMeter({ score, label }: { score: number; label: string }) {
   const segs = 10;
   const on = Math.round((score / 100) * segs);

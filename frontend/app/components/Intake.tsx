@@ -184,7 +184,6 @@ export default function Intake({ onDone, gemini }: { onDone: (r: Report) => void
 
         {mode === "demo" && (
           <>
-            <div className="demo-banner"><b>DEMO DATA</b> These are synthetic benchmark documents generated for testing. Appraisals created here are tagged <i>DEMO</i> and kept separate from real trade-ins.</div>
             <div className="sample-grid">
               {samples.map((s) => (
                 <button key={s.case_id} className="sample" disabled={busy} onClick={() => run(() => api<Report>(`/api/samples/${s.case_id}/appraise`, { method: "POST" }))}>
