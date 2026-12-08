@@ -67,10 +67,6 @@ export default function Portfolio({ onOpen }: { onOpen: (id: number) => void }) 
           <div className="tile"><span>Average SoH (P50)</span><b>{pct(s.avg_soh_p50)}</b><small>across estimated vehicles</small></div>
           <div className="tile"><span>Offers outstanding</span><b>{inrCompact(s.total_offer_inr)}</b><small>vs {inrCompact(s.total_base_value_inr)} base value</small></div>
           <div className="tile"><span>Battery adjustments</span><b>{inrCompact(s.total_battery_adjustment_inr)}</b><small>reserves + condition, net</small></div>
-          <div className="tile"><span>Decisions</span>
-            <b className="tile-dec"><em className="ok">{s.decisions.proceed}</em><em className="warn">{s.decisions.inspect}</em><em className="critical">{s.decisions.hold}</em></b>
-            <small>proceed · inspect · hold</small></div>
-          <div className="tile"><span>Technician-verified</span><b>{s.verified}</b><small>feeding model monitoring</small></div>
         </section>
       )}
 
@@ -110,7 +106,7 @@ export default function Portfolio({ onOpen }: { onOpen: (id: number) => void }) 
         </div>
         <div className="table-wrap">
           <table className="ptable">
-            <thead><tr><th></th>{th("id", "Appraisal")}<th>Vehicle</th>{th("soh_p50", "SoH (P10–P90)")}<th>Tier</th><th>Grade</th>{th("offer_inr", "Offer")}{th("battery_adjustment_inr", "Battery adj.")}<th>Decision</th><th>Flags</th><th></th></tr></thead>
+            <thead><tr><th></th>{th("id", "Appraisal")}<th>Vehicle</th>{th("soh_p50", "SoH (P10–P90)")}<th>Tier</th><th>Grade</th>{th("offer_inr", "Offer")}{th("battery_adjustment_inr", "Battery adj.")}<th>Flags</th><th></th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -124,12 +120,11 @@ export default function Portfolio({ onOpen }: { onOpen: (id: number) => void }) 
                   <td>{r.grade ? <span className={`grade-pill g-${r.grade}`}>{r.grade}</span> : "—"}</td>
                   <td className="num">{inr(r.offer_inr)}</td>
                   <td className="num">{r.battery_adjustment_inr != null ? inr(-r.battery_adjustment_inr) : "—"}</td>
-                  <td>{r.decision ? <span className={`badge ${DECISION[r.decision].c}`}>{DECISION[r.decision].t}</span> : <span className="muted">{r.status}</span>}</td>
                   <td>{r.flags.critical > 0 && <span className="badge critical">{r.flags.critical} critical</span>}{r.flags.warning > 0 && <span className="badge warn ml">{r.flags.warning}</span>}</td>
                   <td><button className="icon-btn" aria-label={`Delete appraisal ${r.id}`} onClick={() => del(r)}>🗑</button></td>
                 </tr>
               ))}
-              {!rows.length && <tr><td colSpan={11} className="muted center">{data ? "No appraisals match these filters." : "Loading…"}</td></tr>}
+              {!rows.length && <tr><td colSpan={10} className="muted center">{data ? "No appraisals match these filters." : "Loading…"}</td></tr>}
             </tbody>
           </table>
         </div>
