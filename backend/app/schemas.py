@@ -80,3 +80,59 @@ class AppraisalOut(BaseModel):
     profile: BatteryProfile
 
     model_config = {"from_attributes": True}
+
+
+# ------------------------------------------------------------------------------------------
+# Workflow request models
+# ------------------------------------------------------------------------------------------
+import re as _re
+
+from pydantic import field_validator
+
+_VIN_RE = _re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
+
+
+def normalise_vin(value: Optional[str]) -> Optional[str]:
+    """17 characters, no I/O/Q (ISO 3779). Returns upper-case VIN or None; raises ValueError if malformed."""
+    if value is None or not str(value).strip():
+        return None
+    v = str(value).strip().upper().replace(" ", "")
+    if not _VIN_RE.match(v):
+        raise ValueError("VIN must be 17 characters (letters and digits, excluding I, O and Q)")
+    return v
+
+
+class QuickAppraisalRequest(BaseModel):
+    """Appraise without documents (evidence tier B/C): values typed by the appraiser."""
+    label: Optional[str] = Field(None, max_length=200)
+    vin: Optional[str] = None
+    profile: BatteryProfile
+
+    @field_validator("vin")
+    @classmethod
+    def _vin(cls, v):
+        return normalise_vin(v)
+
+
+class ReviewRequest(BaseModel):
+    """Human-in-the-loop review: corrected profile plus the fields the reviewer confirmed."""
+    profile: BatteryProfile
+    actor: Optional[str] = Field(None, max_length=120)
+    note: Optional[str] = Field(None, max_length=1000)
+    verified_fields: list[str] = Field(default_factory=list)
+    label: Optional[str] = Field(None, max_length=200)
+    vin: Optional[str] = None
+
+    @field_validator("vin")
+    @classmethod
+    def _vin(cls, v):
+        return normalise_vin(v)
+
+
+class VerificationRequest(BaseModel):
+    """Technician-measured SoH (e.g. OBD/BMS read-out or capacity test)."""
+    measured_soh_pct: float = Field(..., ge=30, le=100)
+    method: Optional[str] = Field("BMS read-out", max_length=60)
+    technician: Optional[str] = Field(None, max_length=120)
+    notes: Optional[str] = Field(None, max_length=1000)
+    apply_to_profile: bool = True

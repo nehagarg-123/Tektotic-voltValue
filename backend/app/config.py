@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     cors_origins: str = "http://localhost:3000"
+    # auto = parser + Gemini cross-check on every document; fallback = Gemini only for scanned/sparse PDFs; off = parser only
+    llm_mode: str = "auto"
 
     @property
     def cors_list(self) -> list[str]:
