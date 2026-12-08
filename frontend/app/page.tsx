@@ -49,10 +49,6 @@ export default function Home() {
               <button key={v} className={view === v ? "nav-active" : ""} onClick={() => setView(v)}>{t}</button>
             ))}
           </nav>
-          <div className="status" title={healthErr || (health ? `Model ${health.model.version || "not ready"} · extractors: ${health.extractors.join(", ")}` : "")}>
-            <span className={`dot ${healthErr || (health && !health.model.ready) ? "bad" : health ? "good" : ""}`} />
-            {healthErr ? "API offline" : !health ? "Connecting…" : health.model.ready ? `Live · ${gemini ? "Parser + Gemini" : "Parser only"}` : "Model not trained"}
-          </div>
           <div className="tekion-brand"><img src="/tekion_logo.png" alt="Tekion" /></div>
         </div>
       </header>
@@ -60,9 +56,9 @@ export default function Home() {
       {view === "appraise" && !report && (
         <section className="hero no-print">
           <div className="shell">
-            <div className="eyebrow">USED-EV TRADE-IN · BATTERY HEALTH &amp; VALUATION</div>
-            <h1>Turn battery uncertainty into<br /><em>a number a dealer can price on.</em></h1>
-            <p>Upload the diagnostic report and service history. VoltValue extracts evidence-backed battery data, estimates a calibrated State-of-Health range, and builds a fully itemised trade-in offer — in seconds.</p>
+            <div className="eyebrow">EV BATTERY HEALTH &amp; VALUE</div>
+            <h1>Know your battery&apos;s health.<br /><em>Know its value.</em></h1>
+            <p>Upload an EV battery report or service history to check battery health and get an estimated trade-in value.</p>
           </div>
         </section>
       )}

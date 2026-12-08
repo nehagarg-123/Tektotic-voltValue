@@ -121,7 +121,7 @@ export default function Intake({ onDone, gemini }: { onDone: (r: Report) => void
               <input type="file" accept="application/pdf,.pdf" multiple onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
               <span className="dz-icon">⇪</span>
               <b>Drop diagnostic reports and service histories</b>
-              <small>PDF · up to 5 files · 20 MB each · text or scanned{gemini ? "" : " (scanned needs Gemini)"}</small>
+              <small>PDF · up to 5 files · 20 MB each</small>
             </label>
             {files.length > 0 && (
               <ul className="filelist">
@@ -155,7 +155,7 @@ export default function Intake({ onDone, gemini }: { onDone: (r: Report) => void
 
         {mode === "quick" && (
           <>
-            <p className="hint">No documents? Enter what you know. Missing values widen the SoH range rather than being guessed.</p>
+            <p className="hint">No documents? Enter the details you know.</p>
             <div className="grid3">
               <label className="fld">Vehicle model
                 <select value={q.model} onChange={(e) => setQ({ ...q, model: e.target.value })}>
@@ -207,19 +207,13 @@ export default function Intake({ onDone, gemini }: { onDone: (r: Report) => void
       </div>
 
       <aside className="panel intake-side">
-        <div className="eyebrow light">HOW VOLTVALUE DECIDES</div>
-        <h3>From paperwork to a defensible offer</h3>
+        <div className="eyebrow">HOW IT WORKS</div>
+        <h3>From report to estimated value</h3>
         <ol className="how">
-          <li><span>1</span><div><b>Evidence extraction</b><small>A deterministic parser and {gemini ? "Gemini" : "(optionally) Gemini"} read each PDF independently; agreement sets each field&apos;s confidence and every value keeps its source quote.</small></div></li>
-          <li><span>2</span><div><b>Consistency checks</b><small>Documents are merged and cross-checked: odometer rollback, model/capacity mismatch, conflicting values.</small></div></li>
-          <li><span>3</span><div><b>Calibrated SoH range</b><small>Physics-consistent model + measured-SoH fusion. Missing data widens the P10–P90 range — it is never guessed.</small></div></li>
-          <li><span>4</span><div><b>Transparent price</b><small>Battery condition vs peers, downside reserve, fault reserves and warranty — every rupee itemised.</small></div></li>
+          <li><span>1</span><div><b>Upload your report</b><small>Add your battery diagnostic report or service history.</small></div></li>
+          <li><span>2</span><div><b>Check battery health</b><small>VoltValue reviews the available battery information and estimates its health.</small></div></li>
+          <li><span>3</span><div><b>Get an estimated value</b><small>See the battery health range and estimated trade-in value.</small></div></li>
         </ol>
-        <div className="tiers">
-          <div><b>A</b><span>Measured SoH + records</span><small>narrow range</small></div>
-          <div><b>B</b><span>Usage &amp; service records</span><small>medium range</small></div>
-          <div><b>C</b><span>Basic vehicle data</span><small>wide range</small></div>
-        </div>
       </aside>
     </section>
   );
