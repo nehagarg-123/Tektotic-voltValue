@@ -30,17 +30,16 @@ export default function ModelTrust() {
   return (
     <div className="dash">
       <section className="dash-head">
-        <div><div className="crumbs"><span>Governance</span></div><h1>Model &amp; trust</h1>
+        <div><div className="crumbs"></div><h1>Model & trust</h1>
           <p className="sub">How the estimate is produced, how well it is calibrated, and what it cannot yet claim.</p></div>
       </section>
       {error && <div className="alert critical">{error}</div>}
-      <div className="alert warning"><b>Honest scope:</b> the SoH model is trained and evaluated on <b>synthetic simulator data</b>. The numbers below prove the pipeline is calibrated against its own data-generating process — not real-world accuracy. Real accuracy is measured in <i>Live monitoring</i> as technicians verify vehicles.</div>
 
       {card && m && (
         <>
           <section className="panel">
             <div className="panel-head"><div><div className="eyebrow">HOLD-OUT EVALUATION · {m.split.test} TEST VEHICLES</div><h3>Accuracy and calibration by evidence tier</h3></div>
-              <span className="badge neutral">{card.model_version}</span></div>
+            </div>
             <div className="table-wrap">
               <table className="ptable">
                 <thead><tr><th>Evidence tier</th><th className="num">n</th><th className="num">MAE (pts)</th><th>P10–P90 coverage (target {Math.round(m.target_interval_coverage * 100)}%)</th><th className="num">Mean range width</th></tr></thead>
