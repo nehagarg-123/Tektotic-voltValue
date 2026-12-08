@@ -55,8 +55,8 @@ export default function Portfolio({ onOpen }: { onOpen: (id: number) => void }) 
   return (
     <div className="dash">
       <section className="dash-head">
-        <div><div className="crumbs"><span>Dealership view</span></div><h1>Trade-in portfolio</h1>
-          <p className="sub">Every EV appraisal, its battery evidence and the capital at stake.</p></div>
+        <div><div className="crumbs"><span>Dealer dashboard</span></div><h1>EV trade-in overview</h1>
+          <p className="sub">View all your EV appraisals, battery health and estimated trade-in values in one place.</p></div>
         <div className="head-actions"><button className="btn-ghost" onClick={load}>↻ Refresh</button></div>
       </section>
       {error && <div className="alert critical">{error}</div>}
