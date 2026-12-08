@@ -438,3 +438,9 @@ footer span:first-child span { color: var(--brand); }
 .intake-side .how small { color: var(--ink-2); font-size: 12.5px; }
 @media (max-width: 900px) { .intake { margin-top: 24px; } }
 @media (max-width: 640px) { .hero { padding: 36px 0 40px; } .hero h1 { font-size: 28px; } }
+
+/* demo cases: clean vehicle gallery */
+.sample-grid { grid-auto-rows: 1fr; gap: 12px; }
+.sample { padding: 14px 16px; gap: 4px; border-radius: 10px; justify-content: center; }
+.sample b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.sample small { font-size: 12.5px; font-variant-numeric: tabular-nums; }

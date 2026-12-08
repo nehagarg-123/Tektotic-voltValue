@@ -191,11 +191,6 @@ export default function Intake({ onDone, gemini }: { onDone: (r: Report) => void
                   <span className="sample-id">{s.case_id}</span>
                   <b>{modelName(s.model)}</b>
                   <small>{s.registration_year ?? "year ?"} · {km(s.odometer_km)}</small>
-                  <span className="chips">
-                    <em>{s.layout.replace(/_/g, " ")}</em>
-                    {s.scanned !== "none" && <em className="warn">scanned {s.scanned}</em>}
-                    {s.tags.filter((t) => t !== "plain").map((t) => <em key={t}>{t.replace(/_/g, " ")}</em>)}
-                  </span>
                 </button>
               ))}
               {!samples.length && !error && <p className="muted">Loading demo cases…</p>}

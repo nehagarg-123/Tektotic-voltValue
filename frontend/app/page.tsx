@@ -74,7 +74,6 @@ export default function Home() {
         {view === "trust" && <ModelTrust />}
         <footer className="no-print">
           <span>VOLT<span>VALUE</span> · EV BATTERY INTELLIGENCE</span>
-          <span>Estimates come from a model trained on synthetic data · prototype pricing assumptions</span>
         </footer>
       </div>
     </main>
