@@ -1,0 +1,22 @@
+{
+  "currency": "INR",
+  "default_pack_cost_per_kwh_inr": 18000,
+  "pack_cost_by_model_inr": {},
+  "degradation_discount_multiplier": 1.0,
+  "uncertainty_reserve_rate": 0.35,
+  "grade_thresholds": {
+    "A": 90,
+    "B": 80,
+    "C": 70,
+    "D": 0
+  },
+  "risk_flags": {
+    "thermal_fault": "Thermal battery fault reported",
+    "imbalance_fault": "Cell imbalance fault reported",
+    "isolation_fault": "High-voltage isolation fault reported",
+    "low_soh": "Estimated battery SoH is below 80%",
+    "wide_interval": "SoH estimate has high uncertainty",
+    "missing_measured_soh": "No measured SoH value was found in the source documents"
+  },
+  "wide_interval_threshold_pct_points": 12
+}
